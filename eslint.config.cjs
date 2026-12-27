@@ -238,7 +238,8 @@ module.exports = [
             "@typescript-eslint/no-misused-promises": 2,
 
             // SonarQube rules
-            "sonarjs/no-one-iteration-loop": 2
+            ...sonarjs.configs.recommended.rules,
+            "no-var": 2
         }
     }
 ];

@@ -82,8 +82,8 @@ export const ICON = likeAr(myIcons).map(svgText=> () =>
 
 const SEPARATOR_STR = '⸻⸻'
 
-export function MenuH(props:{title:string, rightTitle?:string, mobile:boolean, onMobile:(mobile:boolean)=>void}){
-    var [menuOpened, setMenuOpened] = useState(false);
+export function MenuH(props:Readonly<{title:string, rightTitle?:string, mobile:boolean, onMobile:(mobile:boolean)=>void}>){
+    const [menuOpened, setMenuOpened] = useState(false);
     return <>
         <AppBar position="static">
             <Toolbar>
@@ -139,25 +139,25 @@ export function ComboBox(props:{
     className?:string, title?:string, mobile:boolean
     // sx?:SxProps<Theme>, inputProps?:InputBaseComponentProps
 }){
-    var [mobileKeyboardEditing, setMobileKeyboardEditing] = useState(false);
-    var {key, value, valueOfNull, onChange, options, label, freeSolo, disabled, variant, className, title,
+    const [mobileKeyboardEditing, setMobileKeyboardEditing] = useState(false);
+    const {key, value, valueOfNull, onChange, options, label, freeSolo, disabled, variant, className, title,
         mobile
         // sx, inputProps,
     } = props
-    var checkError = (value:string|null) => !freeSolo && !options.includes(value as string);
+    const checkError = (value:string|null) => !freeSolo && !options.includes(value as string);
     return !mobile || mobileKeyboardEditing ? <Autocomplete
         disablePortal
         key={key}
         value={value ?? ''}
         onChange={(_event: React.SyntheticEvent, newValue: string|null) => {
-            var isNull = newValue != null && newValue !== ''
+            const isNull = newValue != null && newValue !== ''
             const value = isNull ? newValue : valueOfNull;
             onChange(value);
             // if (!isNull) setMobileKeyboardEditing(false)
         }}
         onBlur={(event: FocusEvent<HTMLInputElement>) => {
             const newValue = event.target.value
-            var isNull = newValue != null && newValue !== ''
+            const isNull = newValue != null && newValue !== ''
             const value = isNull ? newValue : valueOfNull;
             onChange(value);
             // if (!isNull) setMobileKeyboardEditing(false)
@@ -201,9 +201,9 @@ export function ComboBox(props:{
 export type FieldTypes = null|string|boolean|number|BestGlobals.RealDate
 export type RowType = Record<string, FieldTypes>
 
-export function VerticalCardEditor(props:{updatesToRow:RowType, originalRow:RowType, onRowChange: (row:RowType)=>void, tableDef:TableDefinition, lists:(name:string, row:RowType)=>string[], forEdit:boolean,
+export function VerticalCardEditor(props:Readonly<{updatesToRow:RowType, originalRow:RowType, onRowChange: (row:RowType)=>void, tableDef:TableDefinition, lists:(name:string, row:RowType)=>string[], forEdit:boolean,
     mobile:boolean
-}){
+}>){
     const {updatesToRow, originalRow, tableDef, lists, mobile} = props;
     const fieldsDef = tableDef.fields;
     const variant:TextFieldVariants = "standard";
@@ -216,7 +216,7 @@ export function VerticalCardEditor(props:{updatesToRow:RowType, originalRow:RowT
             const editable = !!allow?.update && props.forEdit;
             const key = "renglon-" + name;
             const makeChange = (newValue: FieldTypes) => {
-                var newUpdatesToRow = {...updatesToRow}
+                const newUpdatesToRow = {...updatesToRow}
                 if (BestGlobals.sameValue(newValue, originalRow[name] ?? null)){
                     delete newUpdatesToRow[name];
                 } else {
@@ -309,9 +309,9 @@ export type GenericFieldProperties = {
     mobile:boolean, makeChange:(value:FieldTypes)=>void, getOptions:()=>string[]
 }
 
-export function GenericField(props:GenericFieldProperties){ // eslint-disable-line complexity
+export function GenericField(props:Readonly<GenericFieldProperties>){ // eslint-disable-line complexity, sonarjs/cognitive-complexity
     const variant = "standard";
-    var {fd, value, originalValue, isValueUpdated, mobile, makeChange} = props;
+    const {fd, value, originalValue, isValueUpdated, mobile, makeChange} = props;
     const {name, typeName, title, allow} = fd;
     const editable = !!allow?.update && props.forEdit;
     const key = "renglon-" + name;
@@ -378,7 +378,7 @@ export function GenericField(props:GenericFieldProperties){ // eslint-disable-li
                     valueOfNull={!fd.nullable && fd.allowEmptyText ? '' : null}
                     options={options}
                     label={title!}
-                    disabled={!editable}
+                    disabled={!editable} // eslint-disable-line sonarjs/no-gratuitous-expressions
                     freeSolo={!fd.references}
                     variant={variant}
                     title={toolTip}
@@ -401,7 +401,7 @@ export function GenericField(props:GenericFieldProperties){ // eslint-disable-li
     }
 }
 
-export function CardVerticalDisplay(props:{fieldsProps:GenericFieldProperties[]}){
+export function CardVerticalDisplay(props:Readonly<{fieldsProps:GenericFieldProperties[]}>){
     const {fieldsProps} = props;
     return <>
         {fieldsProps.map(props =>
@@ -410,13 +410,13 @@ export function CardVerticalDisplay(props:{fieldsProps:GenericFieldProperties[]}
     </>
 }
 
-export function CardEditorConnected(props:{ // eslint-disable-line complexity
+export function CardEditorConnected(props:Readonly<{ // eslint-disable-line complexity
     table:string, fixedFields:FixedFields, conn:Connector,
     withMenu?:boolean,
     autoEdit?:boolean,
     startPosition?:number|0, // 0 es el último
     CardDisplay:(props:{fieldsProps:GenericFieldProperties[], optionsInfo:OptionsInfo}) => JSX.Element
-}){
+}>){
     const {table, fixedFields, conn, withMenu, CardDisplay} = props;
     const fakeTableDef = {
         name: table,
@@ -441,14 +441,20 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
     const [mobile, setMobile] = useState(window.navigator.maxTouchPoints > 2);
     const [changeCount, setChangeCount] = useState(0);
     const getPrimaryKeyValues = (tableDef:TableDefinition, row:RowType) => tableDef.primaryKey.map(fn => row[fn]);
-    const setRowsAndPosition = (tableDef:TableDefinition, rows:RowType[], position:number, status:'new'|'update', circular: boolean)=>{
+    const setRowsAndPosition = (tableDef:TableDefinition, rows:RowType[], position:number, status:'new'|'update', circular: boolean)=>{ // eslint-disable-line sonarjs/cognitive-complexity
         setDirty(false);
         setSaving(false);
         setCount(rows.length);
         if (rows.length === 0) {
             status = 'new';
         }
-        const pos = status === 'new' ? rows.length + 1 : circular ? position = ((position - 1) % rows.length + rows.length) % rows.length + 1 : position > rows.length ? rows.length : position < 1 ? 1 : position;
+        /* eslint-disable sonarjs/no-nested-conditional */
+        const pos = status === 'new' ? rows.length + 1
+            : circular ? ((position - 1) % rows.length + rows.length) % rows.length + 1
+            : position > rows.length ? rows.length
+            : position < 1 ? 1
+            : position;
+        /* eslint-enable sonarjs/no-nested-conditional */
         setPosition(pos);
         const row = status === 'new' ? beingArray(tableDef.fields).build(fd => ({[fd.name]:null})).plain() : rows[pos - 1];
         if (status === 'new') {
@@ -467,7 +473,7 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
         setTableDef(fakeTableDef)
         setUpdatesToRow({});
         setOriginalRow({});
-        var firstPromise = conn.ajax.table_structure({table}).then(tableDef=>{setTableDef(tableDef); return tableDef})
+        const firstPromise = conn.ajax.table_structure({table}).then(tableDef=>{setTableDef(tableDef); return tableDef})
         Promise.all([
             firstPromise,
             conn.ajax.table_data({table, fixedFields, paramfun:{}}).then(async function(rows){
@@ -491,8 +497,8 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
                 oldRow:originalRow,
                 status
             }).then((result)=>{
-                var newRow = result.row;
-                var newRows = rows.map(r => r === originalRow ? newRow : r);
+                const newRow = result.row;
+                const newRows = rows.map(r => r === originalRow ? newRow : r);
                 setRowsAndPosition(tableDef, newRows, position, 'update', false)
             }).catch(function(err){
                 setMessage(err.message);
@@ -502,14 +508,14 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
     console.log("===============");
     console.log(JSON.stringify(updatesToRow))
     const lists = (name:string, row:RowType) => { // eslint-disable-line complexity
-        var info = optionsInfo?.chained?.[name] ?? [];
+        let info = optionsInfo?.chained?.[name] ?? [];
         // @ts-expect-error
-        var fieldDef:FieldDefinition = tableDef.field[name]!
-        for (var key of fieldDef.suggestingKeys ?? []) {
+        const fieldDef:FieldDefinition = tableDef.field[name]!
+        for (const key of fieldDef.suggestingKeys ?? []) {
             // @ts-expect-error
             info = info[row[key]] ?? []
         }
-        var result: string[] = [
+        const result: string[] = [
             ...(Array.isArray(info) && info.length ? info : []),
             ...(Array.isArray(info) && info.length && optionsInfo?.relations?.[name] ? [SEPARATOR_STR] : []),
             ...(optionsInfo?.relations?.[name] ?? [])
@@ -522,7 +528,7 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
     }
     const onRowChange=function(row:RowType){
         setChangeCount(x => x+1)
-        var dirty = Object.keys(row).length > 0;
+        const dirty = Object.keys(row).length > 0;
         setDirty(dirty);
         setUpdatesToRow(row);
     }
@@ -569,10 +575,10 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
                 const newRow = {...originalRow, ...updatesToRow};
                 console.log('=============')
                 console.log(JSON.stringify(newRow))
-                var fieldsProps = fieldsDef.map((fd) => {
-                    var {name} = fd;
+                const fieldsProps = fieldsDef.map((fd) => {
+                    const {name} = fd;
                     const makeChange = (newValue: FieldTypes) => {
-                        var newUpdatesToRow = {...updatesToRow}
+                        const newUpdatesToRow = {...updatesToRow}
                         if (BestGlobals.sameValue(newValue, originalRow[name] ?? null)){
                             delete newUpdatesToRow[name];
                         } else {
@@ -606,7 +612,7 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
                         setSaving(true);
                     }}
                 >
-                    {saving ? 'Guardando' : dirty ? 'Guardar' : 'Guardado'}
+                    {saving ? 'Guardando' : dirty ? 'Guardar' : 'Guardado' /* eslint-disable-line sonarjs/no-nested-conditional */}
                 </Button>
             </div>
         </FormControl>
@@ -630,10 +636,10 @@ class CaptureError extends React.Component<
         }
         this.setState({ hasError: true , error, info });
     }
-    override render(){
+    override render(){ // eslint-disable-line sonarjs/function-return-type
         if(this.state.hasError){
             try {
-                var {componentStack, ...rest} = JSON.parse(this.state.error.message);
+                const {componentStack, ...rest} = JSON.parse(this.state.error.message);
                 return <>
                     <Typography>Hubo un problema en la programación del despliegue de pantalla.</Typography>
                     <Typography>Error detectado:</Typography>
@@ -661,7 +667,7 @@ class CaptureError extends React.Component<
 // pero el ReactDOM global (UMD de React 18) incluye createRoot
 const ReactDOMWithClient: typeof ReactDOM & typeof ReactDOMClient = ReactDOM as typeof ReactDOM & typeof ReactDOMClient;
 
-var currentReactRoot: ReactDOMClient.Root | null = null;
+let currentReactRoot: ReactDOMClient.Root | null = null;
 
 export function unmountConnectedApp(){
     if (currentReactRoot != null) {
@@ -675,9 +681,9 @@ export function unmountConnectedApp(){
 function mountInLayout(layout: HTMLElement, element: JSX.Element){
     unmountConnectedApp();
     layout.innerHTML="";
-    var container = document.createElement('div');
+    const container = document.createElement('div');
     layout.appendChild(container);
-    var root = ReactDOMWithClient.createRoot(container);
+    const root = ReactDOMWithClient.createRoot(container);
     currentReactRoot = root;
     // flushSync para que quede dibujado al volver, como hacía ReactDOM.render
     ReactDOM.flushSync(() => root.render(element));
@@ -689,10 +695,11 @@ export function renderConnectedApp(
     layout: HTMLElement,
     ConnectedApp: (props:{table: string, fixedFields:FixedFields, conn:Connector}) => JSX.Element
 ){
+    let fixedFields:FixedFields;
     if (Array.isArray(addrParams.ff)) {
-        var fixedFields:FixedFields = addrParams.ff;
+        fixedFields = addrParams.ff;
     } else {
-        var fixedFields:FixedFields = likeAr(addrParams.ff).map(function(value, key){ return {fieldName:key, value:value}; }).array();
+        fixedFields = likeAr(addrParams.ff).map(function(value, key){ return {fieldName:key, value:value}; }).array();
     }
     if (!conn.ajax.option_lists) {
         throw new Error("falta conn.ajax.option_lists en renderCardEditor");
@@ -721,10 +728,11 @@ export function renderCardEditorLegacy(
     addrParams:AddrParams,
     layout: HTMLElement
 ){
+    let fixedFields:FixedFields;
     if (Array.isArray(addrParams.ff)) {
-        var fixedFields:FixedFields = addrParams.ff;
+        fixedFields = addrParams.ff;
     } else {
-        var fixedFields:FixedFields = likeAr(addrParams.ff).map(function(value, key){ return {fieldName:key, value:value}; }).array();
+        fixedFields = likeAr(addrParams.ff).map(function(value, key){ return {fieldName:key, value:value}; }).array();
     }
     if (!conn.ajax.option_lists) {
         throw new Error("falta conn.ajax.option_lists en renderCardEditor");
