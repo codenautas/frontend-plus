@@ -1,6 +1,7 @@
 "use strict";
 
 const tseslint = require("typescript-eslint");
+const sonarjs = require("eslint-plugin-sonarjs");
 
 module.exports = [
     {
@@ -217,7 +218,8 @@ module.exports = [
             sourceType: "module"
         },
         plugins: {
-            "@typescript-eslint": tseslint.plugin
+            "@typescript-eslint": tseslint.plugin,
+            sonarjs
         },
         rules: {
             // JavaScript rules with false positives in TypeScript
@@ -233,7 +235,10 @@ module.exports = [
             "@typescript-eslint/await-thenable": 2,
             "@typescript-eslint/require-await": 2,
             "@typescript-eslint/return-await": 2,
-            "@typescript-eslint/no-misused-promises": 2
+            "@typescript-eslint/no-misused-promises": 2,
+
+            // SonarQube rules
+            "sonarjs/no-one-iteration-loop": 2
         }
     }
 ];

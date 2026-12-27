@@ -510,9 +510,9 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
             info = info[row[key]] ?? []
         }
         var result: string[] = [
-            ...(info instanceof Array && info.length ? info : []),
-            ...(info instanceof Array && info.length && optionsInfo?.relations?.[name] ? [SEPARATOR_STR] : []),
-            ...(optionsInfo?.relations?.[name] ? optionsInfo?.relations[name] : [])
+            ...(Array.isArray(info) && info.length ? info : []),
+            ...(Array.isArray(info) && info.length && optionsInfo?.relations?.[name] ? [SEPARATOR_STR] : []),
+            ...(optionsInfo?.relations?.[name] ?? [])
         ]
         console.log("------------", name);
         console.log(JSON.stringify(row));
@@ -522,11 +522,7 @@ export function CardEditorConnected(props:{ // eslint-disable-line complexity
     }
     const onRowChange=function(row:RowType){
         setChangeCount(x => x+1)
-        var dirty = false;
-        for (var _ in row) {
-            dirty = true;
-            break;
-        }
+        var dirty = Object.keys(row).length > 0;
         setDirty(dirty);
         setUpdatesToRow(row);
     }
@@ -693,7 +689,7 @@ export function renderConnectedApp(
     layout: HTMLElement,
     ConnectedApp: (props:{table: string, fixedFields:FixedFields, conn:Connector}) => JSX.Element
 ){
-    if (addrParams.ff instanceof Array) {
+    if (Array.isArray(addrParams.ff)) {
         var fixedFields:FixedFields = addrParams.ff;
     } else {
         var fixedFields:FixedFields = likeAr(addrParams.ff).map(function(value, key){ return {fieldName:key, value:value}; }).array();
@@ -725,7 +721,7 @@ export function renderCardEditorLegacy(
     addrParams:AddrParams,
     layout: HTMLElement
 ){
-    if (addrParams.ff instanceof Array) {
+    if (Array.isArray(addrParams.ff)) {
         var fixedFields:FixedFields = addrParams.ff;
     } else {
         var fixedFields:FixedFields = likeAr(addrParams.ff).map(function(value, key){ return {fieldName:key, value:value}; }).array();
