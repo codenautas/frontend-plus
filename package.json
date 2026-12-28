@@ -78,10 +78,9 @@
   "qa-control": {
     "run-in": "client",
     "type": "lib",
-    "fileNameMainDoc": "README.md",
-    "multilang": "no",
     "gha": {
       "skip_tests": true
-    }
+    },
+    "sonar": true
   }
 }
